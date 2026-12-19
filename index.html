@@ -347,6 +347,8 @@ button.pri{background:var(--blue);color:#fff;font-weight:700;border-color:var(--
     <h2>Cài đặt bộ từ</h2>
     <div class="ctl">
     <label><span id="dk">Bộ từ</span><select id="oDeck"></select></label>
+    <label class="playonly">Tốc độ quân địch <span id="spdL"></span><select id="oSpeed">
+      <option value="0.15">Siêu chậm · 0,15×</option><option value="0.25">Cực chậm · 0,25×</option><option value="0.35">Rất rất chậm · 0,35×</option><option value="0.5">Rất chậm · 0,5×</option><option value="0.75">Chậm · 0,75×</option><option value="1">Bình thường · 1×</option><option value="1.25">Nhanh · 1,25×</option><option value="1.5">Rất nhanh · 1,5×</option><option value="2">Siêu nhanh · 2×</option></select></label>
     <label>Số từ mỗi bộ<select id="oSize"><option>10</option><option selected>20</option><option>30</option><option>50</option><option>100</option></select></label>
     <label class="learnonly"><span id="rL">Số vòng CZ→EN→VI</span><input id="oRounds" type="number" min="1" max="20" step="1" value="4" inputmode="numeric"></label>
     <label class="learnonly">Thứ tự làm<select id="oOrder"><option value="row">Theo hàng (hết 1 từ rồi sang từ sau)</option><option value="col">Theo cột (cả bảng từng cột)</option></select></label>
@@ -6566,6 +6568,9 @@ $('bDefault').onclick=()=>{try{localStorage.removeItem(L.pre+'custom')}catch(e){
 let mode='learn';try{mode=localStorage.getItem('mode')||'learn'}catch(e){}
 const TIERS=[['Đồng',3],['Bạc',3],['Vàng',4],['Bạch Kim',4],['Kim Cương',5],['Cao Thủ',5],['Thách Đấu',0]];
 const SK={1:{cost:3},2:{cost:3},3:{cost:8}};
+const SPEEDS=['0.15','0.25','0.35','0.5','0.75','1','1.25','1.5','2'];
+function gSpeed(){let v='1';try{v=localStorage.getItem('gspeed')||'1'}catch(e){}return SPEEDS.includes(v)?+v:1}
+function speedName(v){const o=[...$('oSpeed').options].find(x=>+x.value===v);return o?o.textContent:'Bình thường · 1×'}
 const SHOP=[
  {id:'boots',name:'Giày tốc độ',desc:'Lính đi chậm hơn 25% trong một trận',price:150},
  {id:'shield',name:'Khiên',desc:'Chặn 1 lần lính chạm trụ',price:120},
@@ -6614,7 +6619,7 @@ function renderMeta(){
 function lobby(){
   gStop();const r=rk();$('gRank').textContent=rankText(r);$('gRank').dataset.t=r.tier;$('gGold').textContent=r.gold;Object.assign(G,{hp:100,energy:0,streak:0,gold:0,queue:[],kind:'normal'});G.total=deckWords().length;hud();
   $('gIn').disabled=true;$('gIn').value='';$('gPause').disabled=true;const hw=hardWords().length;
-  $('gOver').innerHTML=`<h2>Đấu trường từ vựng</h2><p class="gsub">${esc(L.Name)} · ${esc(deckTitle())}</p><p class="gr">${esc(rankText(r))}</p><p class="gsub">Thắng ${r.wins} · Thua ${r.losses} · Diệt Rồng ${r.dragons}</p><div class="row"><button class="pri" id="gGo" type="button">Vào trận</button><button id="gPv" type="button">Xem trước bộ từ</button><button id="gDragon" type="button" ${hw<3?'disabled':''}>Săn Rồng · ${hw} từ khó</button></div>${hw<3?'<p class="gsub">Rồng xuất hiện khi bạn có từ 3 từ khó trở lên.</p>':''}<ul class="rules"><li>Trước mỗi trận luôn có bảng <b>Xem trước bộ từ</b> để đọc lại nghĩa; đọc xong bấm Vào trận.</li><li>Lính mang từ ${esc(L.name)}: gõ nghĩa tiếng Anh <b>hoặc</b> tiếng Việt để hạ.</li><li>Lính xe có 3 máu: ${L.short} → EN, EN → VI, rồi VI → ${L.short}.</li><li>Lính chạm trụ: trụ mất máu, từ đó vào danh sách từ khó và quay lại ở đợt sau.</li><li>Rồng gồm toàn từ khó: trả lời đúng (không dùng Soi đường) thì từ đó được xóa khỏi danh sách từ khó.</li><li>Thắng +1 sao (+2 nếu trụ không mất máu), thua −1 sao. Bấm Tạm dừng (hoặc phím Esc) để tiếp tục, chơi lại hay dừng trận.</li></ul>`;
+  $('gOver').innerHTML=`<h2>Đấu trường từ vựng</h2><p class="gsub">${esc(L.Name)} · ${esc(deckTitle())}</p><p class="gr">${esc(rankText(r))}</p><p class="gsub">Thắng ${r.wins} · Thua ${r.losses} · Diệt Rồng ${r.dragons}</p><p class="gsub">Tốc độ quân địch: ${esc(speedName(gSpeed()))} · đổi ở phần Cài đặt</p><div class="row"><button class="pri" id="gGo" type="button">Vào trận</button><button id="gPv" type="button">Xem trước bộ từ</button><button id="gDragon" type="button" ${hw<3?'disabled':''}>Săn Rồng · ${hw} từ khó</button></div>${hw<3?'<p class="gsub">Rồng xuất hiện khi bạn có từ 3 từ khó trở lên.</p>':''}<ul class="rules"><li>Trước mỗi trận luôn có bảng <b>Xem trước bộ từ</b> để đọc lại nghĩa; đọc xong bấm Vào trận.</li><li>Lính mang từ ${esc(L.name)}: gõ nghĩa tiếng Anh <b>hoặc</b> tiếng Việt để hạ.</li><li>Lính xe có 3 máu: ${L.short} → EN, EN → VI, rồi VI → ${L.short}.</li><li>Lính chạm trụ: trụ mất máu, từ đó vào danh sách từ khó và quay lại ở đợt sau.</li><li>Rồng gồm toàn từ khó: trả lời đúng (không dùng Soi đường) thì từ đó được xóa khỏi danh sách từ khó.</li><li>Thắng +1 sao (+2 nếu trụ không mất máu), thua −1 sao. Bấm Tạm dừng (hoặc phím Esc) để tiếp tục, chơi lại hay dừng trận.</li></ul>`;
   $('gOver').classList.remove('hidden');$('gGo').onclick=()=>preview();$('gPv').onclick=()=>preview();$('gDragon').onclick=()=>gStart('dragon');showMeta(true);
 }
 function deckId(){return $('oSize').value+':'+$('oDeck').value}
@@ -6654,9 +6659,9 @@ function loop(now,run){
   if(!G.on||run!==G.run)return;const dt=Math.min(100,now-G.last);G.last=now;
   if(!G.paused){
     const H=$('lane').clientHeight,D=Math.max(120,H-(G.kind==='dragon'?230:180)),fr=now<G.frozen;$('lane').classList.toggle('frozen',fr);$('lane').classList.toggle('hinting',G.hintOn);
-    for(const m of G.mins){if(!fr)m.y+=dt/(G.travel*m.sf)*D;m.el.style.transform=`translate(-50%,${(m.kind==='b'?96:70)+m.y}px)`;m.el.classList.toggle('frz',fr)}
+    const spd=gSpeed();for(const m of G.mins){if(!fr)m.y+=dt*spd/(G.travel*m.sf)*D;m.el.style.transform=`translate(-50%,${(m.kind==='b'?96:70)+m.y}px)`;m.el.classList.toggle('frz',fr)}
     for(const m of G.mins.slice())if(m.y>=D){leak(m);if(!G.on)return}
-    if(G.queue.length&&G.mins.length<6&&now-G.lastSpawn>G.every){G.lastSpawn=now;spawn()}
+    if(G.queue.length&&G.mins.length<6&&now-G.lastSpawn>G.every/Math.max(spd,0.5)){G.lastSpawn=now;spawn()}
     if(G.hintOn&&now>G.hint){G.hintOn=false;G.mins.forEach(drawMin)}
     if(!G.queue.length&&!G.mins.length)return gEnd(true);
   }
@@ -6734,6 +6739,8 @@ function pauseOff(){if(!G.on||!G.paused)return;G.paused=false;G.last=performance
 $('gPause').onclick=()=>{if(!G.on)return;if(G.paused)pauseOff();else pauseOn()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mode==='play'&&G.on){e.preventDefault();if(G.paused)pauseOff();else pauseOn()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.on&&!G.paused)pauseOn()});
+$('oSpeed').value=String(gSpeed());
+$('oSpeed').addEventListener('change',()=>{try{localStorage.setItem('gspeed',$('oSpeed').value)}catch(e){}if(mode==='play'&&!G.on)lobby();else if(G.on){toast('Tốc độ quân địch: '+speedName(gSpeed()));$('gIn').focus({preventScroll:true})}});
 $('mdLearn').onclick=()=>{if(mode!=='learn')setMode('learn')};
 $('mdPlay').onclick=()=>{if(mode!=='play')setMode('play')};
 ['oDeck','oSize'].forEach(id=>$(id).addEventListener('change',()=>{if(mode==='play'&&!G.on)lobby()}));
